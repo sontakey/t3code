@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  binaryFileState,
   fileRoutePathSegments,
   resolveFileLinkPath,
   resolveMarkdownFileLinkPath,
@@ -46,5 +47,16 @@ describe("resolveWorkspaceRelativeFilePath", () => {
     expect(resolveWorkspaceRelativeFilePath("/repo", "../other/main.ts")).toBeNull();
     expect(resolveWorkspaceRelativeFilePath("/repo", "/repo/../outside.txt")).toBeNull();
     expect(resolveWorkspaceRelativeFilePath(null, "/repo/main.ts")).toBeNull();
+  });
+});
+
+describe("binaryFileState", () => {
+  it.each([
+    [false, "failed", null],
+    [true, "pending", "decoding"],
+    [true, "text", null],
+    [true, "failed", "download"],
+  ] as const)("binary read %s with decoded text %s shows %s", (binaryRead, decoded, expected) => {
+    expect(binaryFileState({ binaryRead, decoded })).toBe(expected);
   });
 });

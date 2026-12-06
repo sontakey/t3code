@@ -13577,5 +13577,11 @@
   "83eb023509d8d7e6": "Videos über 50 MB können nicht direkt geteilt werden. Sichere es stattdessen in Fotos oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
   "9c628cb3fde9da73": "Videos über 50 MB können nicht direkt geteilt werden. Speichere es stattdessen auf deinem Gerät oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
   "c8e72948aaef7156": "Gesichert",
-  "d7607321ec3bd1a8": "Sichern"
+  "d7607321ec3bd1a8": "Sichern",
+  "a8bc42a98dbd3366": "Dies ist eine Binärdatei. Sichere oder teile sie, um sie in einer anderen App zu öffnen.",
+  "f2ba3b8e9854b0ba": [
+    "Dies ist eine Binärdatei (",
+    ["size"],
+    "). Sichere oder teile sie, um sie in einer anderen App zu öffnen."
+  ]
 }

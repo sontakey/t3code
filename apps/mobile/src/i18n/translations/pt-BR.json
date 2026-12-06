@@ -13527,5 +13527,11 @@
   "83eb023509d8d7e6": "Vídeos com mais de 50 MB não podem ser compartilhados diretamente. Salve em Fotos ou compartilhe um link temporário (os destinatários precisam conseguir acessar este servidor).",
   "9c628cb3fde9da73": "Vídeos com mais de 50 MB não podem ser compartilhados diretamente. Salve no dispositivo ou compartilhe um link temporário (os destinatários precisam conseguir acessar este servidor).",
   "c8e72948aaef7156": "Salvo",
-  "d7607321ec3bd1a8": "Salvar"
+  "d7607321ec3bd1a8": "Salvar",
+  "a8bc42a98dbd3366": "Este é um arquivo binário. Salve ou compartilhe para abri-lo em outro app.",
+  "f2ba3b8e9854b0ba": [
+    "Este é um arquivo binário de ",
+    ["size"],
+    ". Salve ou compartilhe para abri-lo em outro app."
+  ]
 }

@@ -13397,5 +13397,11 @@
   "83eb023509d8d7e6": "Videor över 50 MB kan inte delas direkt. Spara den i Bilder i stället eller dela en tillfällig länk (mottagarna måste kunna nå den här servern).",
   "9c628cb3fde9da73": "Videor över 50 MB kan inte delas direkt. Spara den på enheten i stället eller dela en tillfällig länk (mottagarna måste kunna nå den här servern).",
   "c8e72948aaef7156": "Sparad",
-  "d7607321ec3bd1a8": "Spara"
+  "d7607321ec3bd1a8": "Spara",
+  "a8bc42a98dbd3366": "Det här är en binärfil. Spara eller dela den för att öppna den i en annan app.",
+  "f2ba3b8e9854b0ba": [
+    "Det här är en binärfil på ",
+    ["size"],
+    ". Spara eller dela den för att öppna den i en annan app."
+  ]
 }

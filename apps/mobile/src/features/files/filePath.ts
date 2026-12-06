@@ -152,3 +152,15 @@ export function fileHeaderSubtitle(projectName: string, relativePath: string): s
     ? parentDir
     : [projectName, parentDir].filter(Boolean).join(" · ");
 }
+
+/**
+ * The server reads only UTF-8, so a file it rejects as binary is decoded from its bytes here
+ * (GBK, GB18030). A file that still is not text can only be saved or shared.
+ */
+export function binaryFileState(input: {
+  readonly binaryRead: boolean;
+  readonly decoded: "pending" | "text" | "failed";
+}): "decoding" | "download" | null {
+  if (!input.binaryRead || input.decoded === "text") return null;
+  return input.decoded === "pending" ? "decoding" : "download";
+}

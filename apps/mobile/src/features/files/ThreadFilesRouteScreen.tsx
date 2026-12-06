@@ -23,6 +23,7 @@ import {
 } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
 import * as Schema from "effect/Schema";
+import { formatBytes } from "@t3tools/shared/formatBytes";
 import { videoMimeType } from "@t3tools/shared/video";
 import {
   filePreviewKind,
@@ -37,6 +38,7 @@ import { filePreviewDelimiter, parseDelimitedPreview } from "@t3tools/shared/del
 import { DelimitedFilePreview } from "./DelimitedFilePreview";
 import { AudioFilePreview } from "./AudioFilePreview";
 import { EpubFilePreview } from "./EpubFilePreview";
+import { Button } from "../../components/ui/Button";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { FilePreviewModal, type FilePreviewSource } from "../../components/ui/FilePreviewModal";
 import { LoadingScreen } from "../../components/LoadingScreen";
@@ -77,6 +79,7 @@ import { WorkspaceFileVideoPreview } from "./WorkspaceFileVideoPreview";
 import { WorkspaceFileWebPreview } from "./WorkspaceFileWebPreview";
 import {
   basename,
+  binaryFileState,
   fileHeaderSubtitle,
   fileRoutePathSegments,
   resolveWorkspaceFilePath,
@@ -267,6 +270,13 @@ function FileContent(props: {
   readonly resolveVideoUri: () => Promise<string | null>;
   readonly fileContents: string | null;
   readonly fileError: string | null;
+  /** A binary file the viewer cannot show; it can only be saved or shared. */
+  readonly binaryDownload: {
+    readonly byteLength: number | null;
+    readonly label: string;
+    readonly disabled: boolean;
+    readonly onPress: () => void;
+  } | null;
   readonly relativePath: string;
   readonly threadId: ThreadId | null;
   readonly initialLine: number | null;
@@ -341,6 +351,32 @@ function FileContent(props: {
 
   if (props.activeMode === "preview" && isBrowserFile) {
     return <WorkspaceFileWebPreview uri={props.previewUri} />;
+  }
+
+  if (props.binaryDownload !== null) {
+    const { byteLength, label, disabled, onPress } = props.binaryDownload;
+    const size = byteLength === null ? null : formatBytes(byteLength);
+    return (
+      <View className="flex-1 items-center justify-center bg-sheet px-6">
+        <EmptyState
+          title={gt`No preview for this file`}
+          detail={
+            size === null
+              ? gt`This is a binary file. Save or share it to open it in another app.`
+              : gt`This is a ${{ size }} binary file. Save or share it to open it in another app.`
+          }
+          action={
+            <Button
+              tone="primary"
+              icon="square.and.arrow.up"
+              label={label}
+              disabled={disabled}
+              onPress={onPress}
+            />
+          }
+        />
+      </View>
+    );
   }
 
   if (props.fileError && props.fileContents === null) {
@@ -808,11 +844,15 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
       : noAttachmentText,
   );
   const decodedText = AsyncResult.isSuccess(decodedTextResult) ? decodedTextResult.value : null;
-  const decodedTextPending =
-    needsDecodedText &&
-    decodedText === null &&
-    !AsyncResult.isFailure(decodedTextResult) &&
-    !AsyncResult.isFailure(decodedTextUrlResult);
+  const binaryFile = binaryFileState({
+    binaryRead: needsDecodedText,
+    decoded:
+      decodedText !== null
+        ? "text"
+        : AsyncResult.isFailure(decodedTextResult) || AsyncResult.isFailure(decodedTextUrlResult)
+          ? "failed"
+          : "pending",
+  });
   // Until the full text arrives, the 1 MB preview shows with its partial-file notice.
   const fileContents = fullText ?? fileData?.contents ?? decodedText?.text ?? null;
   const fileTruncated =
@@ -834,8 +874,22 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
           ...(threadId === null ? {} : { threadId }),
           resource: assetPreview.resource,
         }
-      : undefined;
+      : binaryFile === "download" &&
+          environmentId !== null &&
+          relativePath !== null &&
+          targetPath !== null &&
+          decodedTextResource !== null
+        ? {
+            reference: mediaFileReference(targetPath, cwd),
+            name: basename(relativePath),
+            mimeType: "application/octet-stream",
+            environmentId,
+            ...(threadId === null ? {} : { threadId }),
+            resource: decodedTextResource,
+          }
+        : undefined;
   const mediaActions = useMediaActions(mediaSource);
+  const saveAction = mediaActions.actions.find(({ id }) => id === "save");
   const videoSource: MediaVideoPreviewSource | null =
     environmentId !== null &&
     relativePath !== null &&
@@ -947,7 +1001,7 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
             onPress: () => setModeOverride({ path: relativePath, mode: "source" }),
           } as const)
         : null,
-      resolvedActiveMode === "source"
+      resolvedActiveMode === "source" && binaryFile !== "download"
         ? ({
             id: "word-wrap",
             title: appearance.codeWordBreak ? gt`Disable word wrap` : gt`Enable word wrap`,
@@ -1174,7 +1228,17 @@ export function ThreadFileScreen(props: ThreadFileRouteScreenProps) {
           mediaSource={mediaSource}
           resolveVideoUri={assetPreview.refresh}
           fileContents={fileContents}
-          fileError={decodedTextPending ? null : fileQuery.error}
+          fileError={binaryFile === "decoding" ? null : fileQuery.error}
+          binaryDownload={
+            binaryFile === "download" && saveAction
+              ? {
+                  byteLength: metadata.data?.byteLength ?? null,
+                  label: saveAction.title,
+                  disabled: saveAction.disabled === true,
+                  onPress: saveAction.run,
+                }
+              : null
+          }
           initialLine={targetLine}
           relativePath={relativePath}
           threadId={threadId}
