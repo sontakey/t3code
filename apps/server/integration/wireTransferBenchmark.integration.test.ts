@@ -254,6 +254,7 @@ const CLIENT_BOUNDED_OPT_INS = {
   deferTurns: "1",
 } satisfies Required<typeof EnvironmentOrchestrationThreadBoundedSnapshotQuery.Type>;
 const CLIENT_HISTORY_OPT_INS = {
+  dedupeBodies: "1",
   compactIds: "1",
   deferWork: "1",
   deferTurns: "1",
@@ -2029,7 +2030,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         return yield* Effect.die("Expected folded thread to expose a deferred work anchor");
       }
       const workPageHttp = yield* httpGet(
-        `/api/orchestration/threads/${FOLDED_THREAD_ID}/history?cursor=${encodeURIComponent(workAnchor.item.deferredWork.cursor)}&view=work&throughEntryId=${encodeURIComponent(workAnchor.sourceItemId)}&compactIds=1`,
+        `/api/orchestration/threads/${FOLDED_THREAD_ID}/history?cursor=${encodeURIComponent(workAnchor.item.deferredWork.cursor)}&view=work&throughEntryId=${encodeURIComponent(workAnchor.sourceItemId)}&dedupeBodies=1&compactIds=1`,
       );
       assert.equal(workPageHttp.status, 200);
       const decodedWorkPage = yield* decodeHistoryPage(
